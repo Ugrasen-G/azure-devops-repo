@@ -1,0 +1,28 @@
+trigger:
+  - main
+
+pool:
+  vmImage: ubuntu-latest
+
+steps:
+  - task: UseDotNet@2
+    inputs:
+      packageType: sdk
+      version: '8.x'
+
+  - script: dotnet restore
+    displayName: Restore dependencies
+
+  - script: dotnet build --configuration Release
+    displayName: Build application
+
+  - script: dotnet test --configuration Release
+    displayName: Run unit tests
+
+  - script: dotnet publish -c Release -o $(Build.ArtifactStagingDirectory)
+    displayName: Publish application
+
+  - task: PublishPipelineArtifact@1
+    inputs:
+      targetPath: $(Build.ArtifactStagingDirectory)
+      artifact: drop
