@@ -22,6 +22,22 @@ steps:
   - script: dotnet publish -c Release -o $(Build.ArtifactStagingDirectory)
     displayName: Publish application
 
+
+    #################################3
+    stages:
+  - stage: Build
+    jobs:
+      - job: Compile
+        steps:
+          - script: echo "Build"
+
+  - stage: Deploy
+    dependsOn: Build
+    jobs:
+      - job: Release
+        steps:
+          - script: echo "Deploy"
+
   - task: PublishPipelineArtifact@1
     inputs:
       targetPath: $(Build.ArtifactStagingDirectory)
