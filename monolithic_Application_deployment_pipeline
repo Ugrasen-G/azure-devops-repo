@@ -1,0 +1,48 @@
+pool: default
+
+trigger:
+- main
+
+stages:
+- stage: Buildstage
+  jobs:
+  - job: Buildjob
+    steps:
+    - task: NodeTaskRunnerInstaller@0
+      inputs:
+        nodeVersion: '16'
+    - task: Npm@1
+      inputs:
+        command: 'install'
+        workingDir: '$(Build.SourcesDirectory)'
+    - task: Npm@1
+      inputs:
+        command: 'custom'
+        workingDir: '$(Build.SourcesDirectory)'
+        customCommand: 'run build'
+    - task: PublishBuildArtifacts@1
+      inputs:
+        PathtoPublish: '$(Build.SourcesDirectory)/dist'
+        ArtifactName: 'nextops-frontend'
+        publishLocation: 'Container'
+    - task: DownloadBuildArtifacts@1
+      inputs:
+        buildType: 'current'
+        downloadType: 'single'
+        artifactName: 'nextops-frontend'
+        downloadPath: '$(Build.ArtifactStagingDirectory)'
+        cleanDestinationFolder: true
+
+- stage: Deploystage
+  jobs:
+  - job: Deployjob
+    steps:    
+    - task: CopyFilesOverSSH@0
+      inputs:
+        sshEndpoint: 'nextops-pipeline'
+        sourceFolder: '$(Build.ArtifactStagingDirectory)'
+        contents: '**'
+        targetFolder: '/var/www/html'
+        readyTimeout: '20000'
+
+        
