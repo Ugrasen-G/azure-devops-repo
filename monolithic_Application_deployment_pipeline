@@ -1,7 +1,17 @@
 pool: default
 
-trigger:
-- main
+trigger: none
+# - main
+
+parameters:
+- name: environment
+  displayName: Target environment
+  type: string
+  default: 'dev'
+  values:
+  - dev
+  - pre-production
+  - production
 
 stages:
 - stage: Buildstage
@@ -19,7 +29,7 @@ stages:
       inputs:
         command: 'custom'
         workingDir: '$(Build.SourcesDirectory)'
-        customCommand: 'run build'
+        customCommand: 'npm run build'
     - task: PublishBuildArtifacts@1
       inputs:
         PathtoPublish: '$(Build.SourcesDirectory)/dist'
